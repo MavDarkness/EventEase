@@ -1,0 +1,15 @@
+@inject EventService EventService
+@page "/events/{id:int}"
+
+<EventCard eventData="@currentEvent" />
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+    private Event? currentEvent;
+
+    protected override void OnInitialized()
+    {
+        currentEvent = EventService.GetEventById(Id);
+    }
+}

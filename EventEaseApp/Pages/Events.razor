@@ -1,0 +1,47 @@
+@inject EventService EventService
+@inject EventRegistrationService EventRegistrationService
+@implements IDisposable
+
+@page "/events"
+
+<div class="event-container">
+    <h1 class="mb-4">Upcoming Events</h1>
+
+    @if (events == null || !events.Any())
+    {
+        <p>No events available at this time.</p>
+    }
+    else
+    {
+        <div class="event-grid">
+            @foreach (var eventItem in events)
+            {
+                    var eventAttendees = attendees.Where(a => a.EventId == eventItem.Id).ToList();
+                    <EventCard eventData="@eventItem" attendees="@eventAttendees"/>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private List<Event> events = new List<Event>();
+    private List<Registration> attendees = new List<Registration>();
+
+    protected override void OnInitialized()
+    {
+        events = EventService.GetAllEvents();
+        attendees = EventRegistrationService.GetAttendees();
+
+        EventRegistrationService.OnAttendeesChanged += RefreshAttendees;
+    }
+
+    private void RefreshAttendees()
+    {
+        attendees = EventRegistrationService.GetAttendees();
+        StateHasChanged();
+    }
+    public void Dispose()
+    {
+        EventRegistrationService.OnAttendeesChanged -= RefreshAttendees;
+    }
+}
